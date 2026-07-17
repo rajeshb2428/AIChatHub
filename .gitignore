@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+
+# Visual Studio
+.vs/
+
+# VS Code
+.vscode/
+
+# React / Node
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+
+# Environment
+.env
+.env.*
+
+# Coverage
+coverage/
