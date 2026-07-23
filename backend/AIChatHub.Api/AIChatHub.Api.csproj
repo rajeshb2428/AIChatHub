@@ -14,6 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\OfflineAI.Application\OfflineAI.Application.csproj" />
     <ProjectReference Include="..\OfflineAI.Infrstructure\OfflineAI.Infrstructure.csproj" />
+    <ProjectReference Include="..\AIChatHub.Application\AIChatHub.Application.csproj" />
+    <ProjectReference Include="..\AIChatHub.Infrstructure\AIChatHub.Infrstructure.csproj" />
   </ItemGroup>
 
 </Project>

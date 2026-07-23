@@ -1,4 +1,4 @@
-namespace AIChatHub.Application.Models;
+namespace AIChatHub.Application.Features.Chat.Contracts;
 
 public class ChatRequest
 {
