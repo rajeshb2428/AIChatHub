@@ -1,5 +1,6 @@
 using AIChatHub.Infrstructure.Extensions;
 using AIChatHub.Application.Extensions;
+using AIChatHub.Infrastructure.AI.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,9 +8,22 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
 builder.Services.AddControllers();
+builder.Services.Configure<OllamaOptions>(
+    builder.Configuration.GetSection(OllamaOptions.SectionName));
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactApp", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -19,6 +33,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("ReactApp");
 app.UseHttpsRedirection();
 app.MapControllers();
 var summaries = new[]

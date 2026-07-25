@@ -1,23 +1,26 @@
 using System.Net.Http.Json;
 using AIChatHub.Application.Interfaces;
+using AIChatHub.Infrastructure.AI.Configuration;
 using AIChatHub.Infrstructure.AI.Models;
+using Microsoft.Extensions.Options;
 
 namespace AIChatHub.Infrstructure.AI.Providers.Ollama;
 
 public class OllamaProvider : IAIProvider
 {
     private readonly HttpClient _httpClient;
-
-    public OllamaProvider(HttpClient httpClient)
+    private readonly IOptions<OllamaOptions> _options;
+    public OllamaProvider(HttpClient httpClient, IOptions<OllamaOptions> options)
     {
         _httpClient = httpClient;
+        _options = options;
     }
 
     public async Task<string> GetResponseAsync(string prompt)
     {
         var request = new OllamaGenerateRequest
         {
-            Model = "phi3:mini",
+            Model = _options.Value.Model,// "phi3:mini",
             Prompt = prompt,
             Stream = false
         };
