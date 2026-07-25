@@ -1,18 +1,37 @@
 import { useState } from "react";
 import { sendMessage } from "../services/ChatService";
+import type { Message } from "../models/Message";
+import ChatWindow from "../components/ChatWindow";
 
 const ChatPage = () => {
     const [message, setMessage] = useState("");
-    const [response, setResponse] = useState("");
+    // const [response, setResponse] = useState("");
+    const [messages, setMessages] = useState<Message[]>([]);
 
     const handleSend = async () => {
         if (!message.trim()) return;
 
+        const userMessage: Message = {
+            id: Date.now(),
+            text: message,
+            sender: "user"
+        };
+
+        setMessages(prev => [...prev, userMessage]);
+
         const result = await sendMessage({
-            message: message
+            message
         });
 
-        setResponse(result.response);
+        const assistantMessage: Message = {
+            id: Date.now() + 1,
+            text: result.response,
+            sender: "assistant"
+        };
+
+        setMessages(prev => [...prev, assistantMessage]);
+
+        setMessage("");
     };
 
     return (
@@ -37,7 +56,31 @@ const ChatPage = () => {
 
             <h3>Response</h3>
 
-            <p>{response}</p>
+            <div>
+        <ChatWindow messages={messages} />
+    {/* {messages.map(message => (
+
+        <div
+            key={message.id}
+            style={{
+                marginBottom: "20px",
+                padding: "10px",
+                border: "1px solid #ccc"
+            }}
+        >
+            <strong>
+                {message.sender === "user"
+                    ? "👤 You"
+                    : "🤖 AI"}
+            </strong>
+
+            <p>{message.text}</p>
+
+        </div>
+
+    ))} */}
+
+</div>
 
         </div>
     );
