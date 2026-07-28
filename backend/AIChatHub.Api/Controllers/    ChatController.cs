@@ -24,4 +24,31 @@ public class ChatController : ControllerBase
 
         return Ok(response);
     }
+    [HttpPost("stream")]
+    public async Task Stream(ChatRequest request)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.Append(
+            "Cache-Control",
+            "no-cache"
+        );
+
+        Response.Headers.Append(
+            "X-Accel-Buffering",
+            "no"
+        );
+
+
+        await foreach(var chunk in _chatService.StreamResponseAsync(request))
+        {   
+            Console.WriteLine(
+                $"Sending chunk: {chunk.Content}"
+            );
+            await Response.WriteAsync(
+                $"data: {chunk.Content}\n\n"
+            );
+
+            await Response.Body.FlushAsync();
+        }
+    }
 } 

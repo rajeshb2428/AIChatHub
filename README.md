@@ -24,9 +24,9 @@ Enterprise AI Chat Application built using ASP.NET Core 8 and React.
 ## Roadmap
 
 - [x] Ollama Integration
-- [ ] React Chat UI
-- [ ] Streaming Responses
-- [ ] Conversation History
+- [x] React Chat UI
+- [x] Streaming Responses
+- [x] Conversation History
 - [ ] LM Studio Support
 - [ ] Hugging Face Support
 - [ ] OpenAI Support

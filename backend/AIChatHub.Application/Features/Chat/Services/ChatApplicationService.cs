@@ -1,5 +1,6 @@
 using AIChatHub.Application.Interfaces;
 using AIChatHub.Application.Features.Chat.Contracts;
+using AIChatHub.Application.Models;
 
 namespace AIChatHub.Application.Features.Chat.Services;
 
@@ -20,5 +21,12 @@ public class ChatApplicationService : IChatApplicationService
         {
             Response = response
         };
+    }
+    public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(ChatRequest request)
+    {
+        await foreach (var chunk in _aiProvider.StreamResponseAsync(request.Message))
+        {
+            yield return chunk;
+        }
     }
 }

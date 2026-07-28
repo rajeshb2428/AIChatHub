@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddHttpClient<IAIProvider, OllamaProvider>(client =>
         {
             client.BaseAddress = new Uri(options!.BaseUrl);// new Uri("http://localhost:11434");
+                client.Timeout = TimeSpan.FromMinutes(5);
+
         });
 
         return services;

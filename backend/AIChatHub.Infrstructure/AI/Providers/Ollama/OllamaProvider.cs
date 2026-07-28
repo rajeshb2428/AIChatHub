@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
+using System.Text.Json;
 using AIChatHub.Application.Interfaces;
+using AIChatHub.Application.Models;
 using AIChatHub.Infrastructure.AI.Configuration;
 using AIChatHub.Infrstructure.AI.Models;
 using Microsoft.Extensions.Options;
@@ -34,5 +36,53 @@ public class OllamaProvider : IAIProvider
         var result = await response.Content.ReadFromJsonAsync<OllamaGenerateResponse>();
 
         return result?.Response ?? string.Empty;
+    }
+    public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(string prompt)
+    {
+        var request = new OllamaGenerateRequest
+        {
+            Model = _options.Value.Model,
+            Prompt = prompt,
+            Stream = true
+        };
+
+        // var response = await _httpClient.PostAsJsonAsync(
+        //     "/api/generate",
+        //     request);
+
+        var httpRequest = new HttpRequestMessage(
+    HttpMethod.Post,
+    "/api/generate");
+
+httpRequest.Content = JsonContent.Create(request);
+
+var response = await _httpClient.SendAsync(
+    httpRequest,
+    HttpCompletionOption.ResponseHeadersRead);
+
+response.EnsureSuccessStatusCode();
+
+        response.EnsureSuccessStatusCode();
+
+        var stream = await response.Content.ReadAsStreamAsync();
+
+        using var reader = new StreamReader(stream);
+
+        while (!reader.EndOfStream)
+        {
+            var line = await reader.ReadLineAsync();
+
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            var chunk =
+                JsonSerializer.Deserialize<OllamaGenerateResponse>(line);
+
+            yield return new ChatChunk
+            {
+                Content = chunk?.Response ?? "",
+                IsCompleted = chunk?.Done ?? false
+            };
+        }
     }
 }
