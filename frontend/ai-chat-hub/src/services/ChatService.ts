@@ -1,7 +1,8 @@
 import axios from "axios";
 import type { ChatRequest } from "../models/ChatRequest";
 import type { ChatResponse } from "../models/ChatResponse";
-
+import type { ChatMessage } from "../models/ChatMessage";
+// AIChatHub.API.Models
 const api = axios.create({
     baseURL: "http://localhost:5123/api"
 });
@@ -20,7 +21,8 @@ export async function sendMessage(
 
 // New streaming method
 export async function streamMessage(
-    message: string,
+    // message: string,
+    messages: ChatMessage[],
     onChunk: (chunk: string) => void
 ) {
 
@@ -34,7 +36,7 @@ export async function streamMessage(
         },
         cache: "no-store",
         body: JSON.stringify({
-            message
+            messages
         })
     }
 );

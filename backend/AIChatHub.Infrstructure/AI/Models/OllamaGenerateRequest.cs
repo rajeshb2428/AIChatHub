@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AIChatHub.Infrstructure.AI.Models;
 
 public class OllamaGenerateRequest
@@ -7,4 +9,15 @@ public class OllamaGenerateRequest
     public string Prompt { get; set; } = string.Empty;
 
     public bool Stream { get; set; } = false;
+        public List<OllamaMessage> Messages { get; set; }
+        = new();
+}
+
+public class OllamaMessage
+{
+[JsonPropertyName("role")]
+    public string Role {get;set;} = "";
+
+[JsonPropertyName("content")]
+    public string Content {get;set;} = "";
 }

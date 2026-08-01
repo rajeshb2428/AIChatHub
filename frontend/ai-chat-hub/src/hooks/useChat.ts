@@ -60,8 +60,19 @@ export const useChat = () => {
         // }
            try {
 
+                
+                
+const updatedMessages = [
+    ...messages,
+    userMessage
+];
+            const chatMessages = updatedMessages.map(msg => ({
+    role: msg.sender,
+    content: msg.text
+}));
+
         await streamMessage(
-            message,
+            chatMessages,
             (chunk) => {
                 console.log("Chunk:", chunk);
 

@@ -1,6 +1,7 @@
 using AIChatHub.Application.Interfaces;
 using AIChatHub.Application.Features.Chat.Contracts;
 using AIChatHub.Application.Models;
+using System.Text;
 
 namespace AIChatHub.Application.Features.Chat.Services;
 
@@ -24,9 +25,31 @@ public class ChatApplicationService : IChatApplicationService
     }
     public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(ChatRequest request)
     {
-        await foreach (var chunk in _aiProvider.StreamResponseAsync(request.Message))
+        var prompt = BuildPrompt(request);
+       
+        await foreach (var chunk in _aiProvider.StreamResponseAsync(prompt))
         {
             yield return chunk;
         }
+    }
+
+    private string BuildPrompt(ChatRequest request)
+    {
+        var builder = new StringBuilder();
+
+        foreach (var message in request.Messages)
+        {
+            builder.AppendLine(
+                $"{message.Role}: {message.Content}");
+            builder.AppendLine();
+        }
+
+        builder.AppendLine($"User: {request.Message}");
+
+        builder.AppendLine();
+
+        builder.Append("Assistant:");
+
+        return builder.ToString();
     }
 }

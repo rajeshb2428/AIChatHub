@@ -41,9 +41,19 @@ public class OllamaProvider : IAIProvider
     {
         var request = new OllamaGenerateRequest
         {
-            Model = _options.Value.Model,
-            Prompt = prompt,
-            Stream = true
+            // Model = _options.Value.Model,
+            // Prompt = prompt,
+            // Stream = true
+             Model = _options.Value.Model,
+            Stream = true,
+            Messages = new()
+            {
+                new OllamaMessage
+                {
+                    Role = "user",
+                    Content = prompt
+                }
+            }
         };
 
         // var response = await _httpClient.PostAsJsonAsync(
@@ -52,7 +62,7 @@ public class OllamaProvider : IAIProvider
 
         var httpRequest = new HttpRequestMessage(
     HttpMethod.Post,
-    "/api/generate");
+    "/api/chat");
 
 httpRequest.Content = JsonContent.Create(request);
 
@@ -62,7 +72,7 @@ var response = await _httpClient.SendAsync(
 
 response.EnsureSuccessStatusCode();
 
-        response.EnsureSuccessStatusCode();
+        Console.WriteLine($"Ollama response {response.Content.ReadAsStreamAsync()} ms");
 
         var stream = await response.Content.ReadAsStreamAsync();
 
@@ -71,16 +81,17 @@ response.EnsureSuccessStatusCode();
         while (!reader.EndOfStream)
         {
             var line = await reader.ReadLineAsync();
-
+// Console.WriteLine($"RAW LINE: {line}");
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
             var chunk =
                 JsonSerializer.Deserialize<OllamaGenerateResponse>(line);
+        // Console.WriteLine($"Ollama chunk {chunk?.Message?.Content}");
 
             yield return new ChatChunk
             {
-                Content = chunk?.Response ?? "",
+                Content = chunk?.Message?.Content    ?? "",
                 IsCompleted = chunk?.Done ?? false
             };
         }
