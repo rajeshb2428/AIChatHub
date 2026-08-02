@@ -6,7 +6,7 @@ public class OllamaGenerateRequest
 {
     public string Model { get; set; } = string.Empty;
 
-    public string Prompt { get; set; } = string.Empty;
+    public List<ChatMessage> Prompt { get; set; } = new();
 
     public bool Stream { get; set; } = false;
         public List<OllamaMessage> Messages { get; set; }

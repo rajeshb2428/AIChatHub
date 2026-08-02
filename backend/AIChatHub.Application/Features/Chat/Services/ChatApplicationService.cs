@@ -16,7 +16,14 @@ public class ChatApplicationService : IChatApplicationService
 
     public async Task<ChatResponse> GetResponseAsync(ChatRequest request)
     {
-        var response = await _aiProvider.GetResponseAsync(request.Message);
+        var messages = request.Messages
+        .Select(x => new ChatMessage
+        {
+            Role = x.Role,
+            Content = x.Content
+        })
+        .ToList();
+        var response = await _aiProvider.GetResponseAsync(messages);
 
         return new ChatResponse
         {
@@ -25,9 +32,17 @@ public class ChatApplicationService : IChatApplicationService
     }
     public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(ChatRequest request)
     {
-        var prompt = BuildPrompt(request);
+        // var prompt = BuildPrompt(request);
+
+           var messages = request.Messages
+        .Select(x => new ChatMessage
+        {
+            Role = x.Role,
+            Content = x.Content
+        })
+        .ToList();
        
-        await foreach (var chunk in _aiProvider.StreamResponseAsync(prompt))
+        await foreach (var chunk in _aiProvider.StreamResponseAsync(messages))
         {
             yield return chunk;
         }

@@ -41,9 +41,9 @@ public class ChatController : ControllerBase
 
         await foreach(var chunk in _chatService.StreamResponseAsync(request))
         {   
-            Console.WriteLine(
-                $"Sending chunk: {chunk.Content}"
-            );
+            // Console.WriteLine(
+            //     $"Sending chunk: {chunk.Content}"
+            // );
             await Response.WriteAsync(
                 $"data: {chunk.Content}\n\n"
             );

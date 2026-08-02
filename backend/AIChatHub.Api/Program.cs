@@ -12,6 +12,17 @@ builder.Services.AddApplication();
 builder.Services.AddControllers();
 builder.Services.Configure<OllamaOptions>(
     builder.Configuration.GetSection(OllamaOptions.SectionName));
+
+builder.Services.Configure<HuggingFaceOptions>(
+    builder.Configuration.GetSection(HuggingFaceOptions.SectionName));
+    
+    
+builder.Services.Configure<OpenAIOptions>(
+    builder.Configuration.GetSection(OpenAIOptions.SectionName));
+
+builder.Services.Configure<AzureOpenAIOptions>(
+    builder.Configuration.GetSection(AzureOpenAIOptions.SectionName));
+
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCors(options =>
 {

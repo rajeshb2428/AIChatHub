@@ -19,7 +19,7 @@ public class OllamaProvider : IAIProvider
         _options = options;
     }
 
-    public async Task<string> GetResponseAsync(string prompt)
+    public async Task<string> GetResponseAsync(List<ChatMessage> prompt)
     {
         var request = new OllamaGenerateRequest
         {
@@ -37,8 +37,9 @@ public class OllamaProvider : IAIProvider
 
         return result?.Response ?? string.Empty;
     }
-    public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(string prompt)
+    public async IAsyncEnumerable<ChatChunk> StreamResponseAsync(List<ChatMessage> prompt)
     {
+        Console.WriteLine($"Prompt value is : "+ prompt);
         var request = new OllamaGenerateRequest
         {
             // Model = _options.Value.Model,
@@ -46,31 +47,24 @@ public class OllamaProvider : IAIProvider
             // Stream = true
              Model = _options.Value.Model,
             Stream = true,
-            Messages = new()
+            Messages = prompt.Select(x=> new OllamaMessage
             {
-                new OllamaMessage
-                {
-                    Role = "user",
-                    Content = prompt
-                }
-            }
+                Role = x.Role,
+            Content = x.Content
+            }).ToList()
         };
 
-        // var response = await _httpClient.PostAsJsonAsync(
-        //     "/api/generate",
-        //     request);
-
         var httpRequest = new HttpRequestMessage(
-    HttpMethod.Post,
-    "/api/chat");
+            HttpMethod.Post,
+        "/api/chat");
 
-httpRequest.Content = JsonContent.Create(request);
+        httpRequest.Content = JsonContent.Create(request);
 
-var response = await _httpClient.SendAsync(
-    httpRequest,
-    HttpCompletionOption.ResponseHeadersRead);
+        var response = await _httpClient.SendAsync(
+            httpRequest,
+            HttpCompletionOption.ResponseHeadersRead);
 
-response.EnsureSuccessStatusCode();
+        response.EnsureSuccessStatusCode();
 
         Console.WriteLine($"Ollama response {response.Content.ReadAsStreamAsync()} ms");
 
@@ -81,13 +75,12 @@ response.EnsureSuccessStatusCode();
         while (!reader.EndOfStream)
         {
             var line = await reader.ReadLineAsync();
-// Console.WriteLine($"RAW LINE: {line}");
+            
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
             var chunk =
                 JsonSerializer.Deserialize<OllamaGenerateResponse>(line);
-        // Console.WriteLine($"Ollama chunk {chunk?.Message?.Content}");
 
             yield return new ChatChunk
             {

@@ -29,6 +29,6 @@ Enterprise AI Chat Application built using ASP.NET Core 8 and React.
 - [x] Conversation History
 - [ ] LM Studio Support
 - [ ] Hugging Face Support
-- [ ] OpenAI Support
-- [ ] Azure OpenAI Support
+- [x] OpenAI Support
+- [x] Azure OpenAI Support
 - [ ] RAG
