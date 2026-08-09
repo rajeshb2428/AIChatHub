@@ -18,46 +18,66 @@ public static class DependencyInjection
     .GetSection(AIProviderOptions.SectionName)
     .Get<AIProviderOptions>();
 
-        if (provider?.Provider == "Ollama")
-        {
-            Console.WriteLine(" I am in Ollama");
-            var options = configuration
-            .GetSection(OllamaOptions.SectionName)
-            .Get<OllamaOptions>();
 
-            services.AddHttpClient<IAIProvider, OllamaProvider>(client =>
+            services.AddHttpClient<OllamaProvider>(client =>
             {
-            client.BaseAddress = new Uri(options!.BaseUrl);// new Uri("http://localhost:11434");
-            client.Timeout = TimeSpan.FromMinutes(5);
+                var options = configuration
+                .GetSection(OllamaOptions.SectionName)
+                .Get<OllamaOptions>();
+                client.BaseAddress = new Uri(options!.BaseUrl);// new Uri("http://localhost:11434");
+                client.Timeout = TimeSpan.FromMinutes(5);
 
             });
-        }
-        else if(provider?.Provider == "HuggingFace")
-        {
-             var options = configuration
-            .GetSection(HuggingFaceOptions.SectionName)
-            .Get<HuggingFaceOptions>();
-            Console.WriteLine(" I am in hugging face"+options!.BaseUrl);
 
-            services.AddHttpClient<IAIProvider, HuggingFaceProvider>(client =>
+            services.AddHttpClient<HuggingFaceProvider>(client =>
             {
+                var options = configuration
+                .GetSection(HuggingFaceOptions.SectionName)
+                .Get<HuggingFaceOptions>();
                 client.BaseAddress = new Uri("https://router.huggingface.co");
                 client.Timeout = TimeSpan.FromMinutes(5);
             });
-        }
-        else if(provider?.Provider == "OpenAI")
-        {
-             var options = configuration
-            .GetSection(OpenAIOptions.SectionName)
-            .Get<OpenAIOptions>();
+        
 
-            services.AddHttpClient<IAIProvider, OpenAIProvider>(client =>
+            services.AddHttpClient<OpenAIProvider>(client =>
             {
-                client.BaseAddress = new Uri(options.BaseUrl);
+                 var options = configuration
+                .GetSection(OpenAIOptions.SectionName)
+                .Get<OpenAIOptions>();
+                client.BaseAddress = new Uri(options!.BaseUrl);
                 client.Timeout = TimeSpan.FromMinutes(5);
             });
-        }
+        
+            services.AddHttpClient<AzureOpenAIProvider>(client =>
+            {
+                 var options = configuration
+                .GetSection(AzureOpenAIOptions.SectionName)
+                .Get<AzureOpenAIOptions>();
+                client.BaseAddress = new Uri(options!.Endpoint);
+                client.Timeout = TimeSpan.FromMinutes(5);
+            });
+
+            services.AddHttpClient<IEmbeddingProvider, PythonEmbeddingProvider>(
+            client =>
+            {
+                client.BaseAddress =
+                    new Uri("http://localhost:8001");
+
+                client.Timeout =
+                    TimeSpan.FromMinutes(5);
+            });
+
+            services.AddHttpClient<IVectorStore, ChromaVectorStore>(
+            client =>
+            {
+                client.BaseAddress =
+                    new Uri("http://localhost:8000");
+
+                client.Timeout =
+                    TimeSpan.FromMinutes(5);
+            });
 
         return services;
+
     }
 }

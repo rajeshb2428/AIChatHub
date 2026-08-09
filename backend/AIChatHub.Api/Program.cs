@@ -23,6 +23,12 @@ builder.Services.Configure<OpenAIOptions>(
 builder.Services.Configure<AzureOpenAIOptions>(
     builder.Configuration.GetSection(AzureOpenAIOptions.SectionName));
 
+    builder.Services.Configure<ChromaOptions>(
+    builder.Configuration.GetSection(
+        ChromaOptions.SectionName));
+
+builder.Services.AddSingleton<IAIProviderFactory, AIProviderFactory>();
+
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCors(options =>
 {

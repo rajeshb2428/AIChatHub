@@ -21,6 +21,7 @@ dist/
 # Environment
 .env
 .env.*
-
+*venv*
+*pycache*
 # Coverage
 coverage/

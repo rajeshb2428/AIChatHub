@@ -7,11 +7,13 @@ namespace AIChatHub.Application.Features.Chat.Services;
 
 public class ChatApplicationService : IChatApplicationService
 {
+    private readonly IAIProviderFactory _providerFactory;
     private readonly IAIProvider _aiProvider;
 
-    public ChatApplicationService(IAIProvider aiProvider)
+    public ChatApplicationService(IAIProviderFactory providerFactory)
     {
-        _aiProvider = aiProvider;
+        _providerFactory = providerFactory;
+        _aiProvider = _providerFactory.CreateProvider();
     }
 
     public async Task<ChatResponse> GetResponseAsync(ChatRequest request)

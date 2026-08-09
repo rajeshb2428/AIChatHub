@@ -51,4 +51,21 @@ public class ChatController : ControllerBase
             await Response.Body.FlushAsync();
         }
     }
+
+    [HttpGet("embedding")]
+    public async Task<IActionResult> TestEmbedding(
+        [FromServices] IEmbeddingProvider provider)
+    {
+        var vector =
+            await provider.GenerateEmbeddingAsync(
+                "Dependency Injection in ASP.NET Core");
+
+
+        return Ok(new
+        {
+            Size = vector.Length,
+            FirstValues = vector.Take(5)
+        });
+    }
+
 } 
